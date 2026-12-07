@@ -1,0 +1,20 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="white",fontname="Arial",pad=.3,nodesep=.42,ranksep=.48];
+ node [shape=box,style="rounded,filled",fillcolor="#eef5ff",color="#99b4d6",fontname="Arial",fontsize=12,margin="0.18,0.13"];
+ edge [color="#567ca1",arrowsize=.75];
+ a [label="Transferência entre regiões
+Cliente → aprovação",fillcolor="#dbeafe"];
+ b [label="Ambos os nós físicos disponíveis?",shape=diamond,fillcolor="#fff7df"];
+ c [label="2PC: PREPARE nos dois nós"];
+ d [label="Decisão COMMIT persistida"];
+ e [label="COMMIT PREPARED
+débito e crédito nos nós"];
+ f [label="Eleger nó saudável com
+cópias das duas contas"];
+ g [label="Transacção local atómica
+débito + crédito em um nó"];
+ h [label="COMPLETED no coordenador",fillcolor="#dcfce7",color="#66aa7b"];
+ i [label="Replicação posterior
+sem bloquear a confirmação",fillcolor="#f1f5f9"];
+ a->b; b->c [label="Sim"];c->d;d->e;e->h; b->f [label="Não"];f->g;g->h;h->i;
+}

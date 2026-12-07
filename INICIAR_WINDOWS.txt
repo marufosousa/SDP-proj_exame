@@ -1,0 +1,19 @@
+BANCO MERIDIAN — WINDOWS
+
+1. Abrir esta pasta no PowerShell.
+2. Criar .env: Copy-Item .env.example .env
+3. Editar: notepad .env
+4. Iniciar: & "C:\Program Files\Git\bin\bash.exe" "./scripts/start-lab.sh"
+5. Verificar: docker compose -f docker-compose.lab.yml ps
+6. Interface: https://localhost:8443
+
+Para testar continuidade:
+- Desliga África: docker compose -f docker-compose.lab.yml stop africa
+- Cria uma conta de Moçambique ou efectua uma transferência.
+- Confirma COMPLETED e o nó alternativo em Operações.
+- Restaura: docker compose -f docker-compose.lab.yml start africa
+- Actualiza Contas/Operações para sincronizar os dados de volta.
+
+Cartões: o cliente solicita; o administrador aprova em Administração > Pedidos de cartão.
+
+Manual completo: README.md

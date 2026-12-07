@@ -1,0 +1,8 @@
+digraph G {rankdir=TB; graph [label="Banco Meridian | Fluxo de operacao e aprovacao",labelloc=t,fontsize=22,fontname="DejaVu Sans",pad=.3,ranksep=.55]; node [shape=box,style="rounded,filled",fillcolor="#eaf5f2",color="#116b62",fontname="DejaVu Sans",fontsize=12,margin="0.17,0.10"];edge [color="#334b51",fontname="DejaVu Sans",fontsize=10]; A[label="Cliente solicita operacao"];B[label="API valida JWT, titularidade, saldo
+e idempotencia"];C[shape=diamond,label="Tipo?",fillcolor="#fff3d5"];D[label="Pagamento: automatico"];E[shape=diamond,label="Transferencia:
+mesma regiao?",fillcolor="#fff3d5"];F[label="Abertura, deposito,
+levantamento ou transferencia
+entre regioes: aprovacao"];G[label="Teller/Admin aprova?",shape=diamond,fillcolor="#fff3d5"];H[label="REJEITADO
+Sem debito",fillcolor="#fce8e5"];I[label="Motor bancario: executar
+local ou distribuido"];J[label="Registar debito, credito,
+HMAC e trilho de auditoria"];K[label="COMPLETED ou PENDING tecnico"];A->B->C;C->D[label="Pagamento"];C->E[label="Transferencia"];C->F[label="Outros"];E->I[label="Sim"];E->F[label="Nao"];D->I;F->G;G->H[label="Nao"];G->I[label="Sim"];I->J->K;}

@@ -1,0 +1,1 @@
+24-11-2026: Vista 2PC com estados/etapas/tentativas; failover atómico; executor fixo contra duplicação; confirmação antes de replicar; sincronização não bloqueante com bloqueio de liderança; backoff em erros temporários. Sem alteração de dados ou volumes.

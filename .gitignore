@@ -1,0 +1,11 @@
+node_modules/
+.env
+backend/.env
+.run/
+data/
+frontend/dist/
+legacy-java/target/
+infra/certs/*
+!infra/certs/.gitkeep
+.DS_Store
+*.log

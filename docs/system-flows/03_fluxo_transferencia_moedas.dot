@@ -1,0 +1,10 @@
+digraph G {rankdir=TB; graph [label="Banco Meridian | Pagamento com cambio e interoperabilidade",labelloc=t,fontsize=21,fontname="DejaVu Sans"];node [shape=box,style="rounded,filled",fillcolor="#eaf5f2",color="#116b62",fontname="DejaVu Sans",fontsize=12];edge [fontname="DejaVu Sans",fontsize=10];A[label="Origem: conta MZN
+Destino: conta USD de banco parceiro"];B[label="Validar contas, banco, saldo,
+autenticacao e idempotencia"];C[label="Fixar taxa de cambio da operacao
+MZN -> USD"];D[label="Node.js envia pedido HTTPS/JSON
+ao parceiro Python"];E[shape=diamond,label="Parceiro valida JWT/HMAC
+e aceita?",fillcolor="#fff3d5"];F[label="REJEITADO ou PENDING
+sem debitar",fillcolor="#fce8e5"];G[label="Motor executa operacao
+num no disponivel"];H[label="Debito em MZN e credito em USD
+(registos de ledger distintos)"];I[label="Confirmar estado e recibo
+no historico do cliente"];A->B->C->D->E;E->F[label="Nao"];E->G[label="Sim"];G->H->I;}

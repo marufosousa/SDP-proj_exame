@@ -1,0 +1,23 @@
+module globalscale {
+  module partner {
+    struct TransferRequest {
+      string reference;
+      string sourceAccount;
+      string destinationAccount;
+      string sourceRegion;
+      string destinationRegion;
+      string amount;
+      string currency;
+    };
+    struct TransferDecision {
+      boolean accepted;
+      string status;
+      string reason;
+      string partnerReference;
+    };
+    interface BankPartner {
+      boolean ping();
+      TransferDecision validateTransfer(in TransferRequest request);
+    };
+  };
+};

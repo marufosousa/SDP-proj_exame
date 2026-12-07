@@ -1,0 +1,9 @@
+digraph G {rankdir=TB; graph [label="Banco Meridian | Continuidade regional",labelloc=t,fontsize=22,fontname="DejaVu Sans"];node [shape=box,style="rounded,filled",fillcolor="#eaf5f2",color="#116b62",fontname="DejaVu Sans",fontsize=12];edge [fontname="DejaVu Sans",fontsize=10]; A[label="Operacao para conta de Mocambique
+(regiao logica AFRICA)"];B[shape=diamond,label="AFRICA online?",fillcolor="#fff3d5"];C[label="Processar na AFRICA"];D[label="Verificar no com copia
+Asia > Europa > America"];E[shape=diamond,label="Ha no disponivel
+com copia?",fillcolor="#fff3d5"];F[label="Encaminhar operacao para o no alternativo
+(ex.: ASIA)"];G[label="Registar origem AFRICA,
+execucao ASIA e recibo"];H[label="COMPLETED
+se debito/credito confirmados"];I[label="PENDING
+sem no com dados seguros",fillcolor="#fce8e5"];J[label="Quando AFRICA regressar:
+sincronizar copia e recuperar rota"];A->B;B->C[label="Sim"];B->D[label="Nao"];D->E;E->F[label="Sim"];E->I[label="Nao"];F->G->H->J;C->H;}

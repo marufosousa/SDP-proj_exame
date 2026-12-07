@@ -1,0 +1,28 @@
+BANCO MERIDIAN — AMÉRICA E CONTINUIDADE ASIA (Windows / Docker)
+
+1. Na pasta antiga, parar a versão anterior:
+   docker compose -f docker-compose.lab.yml down
+   NÃO uses down -v: apaga os volumes.
+
+2. Extrair este ZIP e abrir o PowerShell na pasta BancoMeridian_Final.
+   Reutilizar o .env anterior se quiser conservar os volumes; manter GSS_DB_PASSWORD.
+
+3. Iniciar:
+   & "C:\Program Files\Git\bin\bash.exe" "./scripts/start-lab.sh"
+
+4. Verificar:
+   docker compose -f docker-compose.lab.yml ps
+   curl.exe -k https://localhost:8443/api/health
+
+5. Existem três regiões bancárias (África, Europa e América), sete países e 14 bancos parceiros.
+   ASIA é o nó técnico de continuidade, não um novo país nem uma nova região bancária.
+
+6. Teste de falha:
+   docker compose -f docker-compose.lab.yml stop africa
+   Criar conta em Moçambique ou transferir para/de Moçambique.
+   Confirmar processamento pelo nó alternativo.
+   docker compose -f docker-compose.lab.yml start africa
+   Actualizar Contas/Operações para sincronizar os dados.
+
+O coordenador central continua separado e gere autenticação, directório, fila e decisões.
+A continuidade cobre a falha de um nó regional se existir pelo menos um nó alternativo saudável.

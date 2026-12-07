@@ -1,0 +1,19 @@
+BANCO MERIDIAN — INTEROPERABILIDADE / MOEDAS / CONTINUIDADE
+
+1. Serviço parceiro real em Python (linguagem diferente de Node.js) com HTTPS/JSON.
+2. Validação independente de JWT de serviço, HMAC do payload e recibo idempotente em SQLite.
+3. Transferências para parceiros invocam o serviço Python; falha temporária faz reintentar, não debitar.
+4. Pagamentos para beneficiários exigem conta real da simulação e usam transferência debitando/creditando.
+5. Cotação entre moedas exposta pelo endpoint /api/fx/quote e pela interface.
+6. Bases-regionais conservam cópias por aplicação com snapshot coerente e transacção por réplica.
+7. Histórico de sincronização por região e nó acessível apenas ao administrador.
+8. Transferências de failover com estado de recuperação dedicado (FAILOVER_PROCESSING).
+9. Comunicação HTTPS do Nginx para as APIs e das APIs para o serviço Python.
+10. Roteiro PowerShell para derrubar Africa, criar conta e transferir MZN -> USD via Ásia.
+
+LIMITAÇÕES IMPORTANTES
+- Replicação de aplicação não é replicação PostgreSQL síncrona/WAL.
+- O coordenador não possui failover, e todos os containers do lab partilham o mesmo host.
+- Não equivale à tolerância a qualquer falha ou à garantia de zero perda em qualquer corrida.
+- NFS compartilhado do enunciado não foi implementado no Docker Windows.
+- Teste Docker/PostgreSQL completo necessita ser executado no Windows.

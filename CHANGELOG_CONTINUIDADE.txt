@@ -1,0 +1,21 @@
+BANCO MERIDIAN — ACTUALIZAÇÃO DE CONTINUIDADE
+
+1. Adicionado PostgreSQL ASIA como nó técnico de continuidade.
+2. Os nós de dados mantêm cópias cruzadas de contas, saldos, ledger e cartões.
+3. A abertura de conta e as operações financeiras encaminham-se para outro nó quando a região principal está indisponível.
+4. Transferências com uma região indisponível são executadas atomicamente num único nó alternativo; o débito e o crédito são confirmados em conjunto.
+5. Quando o nó original regressa, os dados são sincronizados de volta.
+6. Se não existir nenhum nó alternativo disponível, a operação permanece PENDING.
+7. Pedidos de cartão começam em PENDING e só ADMIN pode aprovar/activar.
+8. Clientes deixam de ver a página Rede bancária, os detalhes de disponibilidade dos nós e as funções administrativas.
+9. Removidos os textos de credenciais e avisos de demonstração do ecrã de autenticação.
+10. Mantidos os países, as três regiões bancárias e os 14 bancos parceiros já existentes.
+
+Validações locais:
+- `node --check` em todos os módulos JavaScript do backend: OK.
+- `node --check` no bloco script do Vue: OK.
+- `bash -n` nos scripts: OK.
+- YAML do Docker Compose: OK; inclui coordinator, Africa, Europe, America, Ásia, db-init, api1, api2 e web.
+- `node --test`: 6 testes aprovados.
+
+Não foi possível executar Docker/PostgreSQL de ponta a ponta neste ambiente. A validação integrada deve ser feita no Windows com Docker Desktop.

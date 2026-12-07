@@ -1,0 +1,28 @@
+BANCO MERIDIAN — FINAL ASIA E FAILOVER ENTRE NÓS — 24/11/2026
+
+CORRECÇÕES
+- África, Europa, América e Ásia são quatro nós físicos PostgreSQL distintos.
+- Ao desligar África no painel, a acção Docker só pára o serviço africa. Os outros serviços mantêm-se activos.
+- Um erro de consulta ao controlador não marca falsamente todos os nós OFFLINE (usa DESCONHECIDO).
+- Falha de região -> escolher nó saudável com as duas regiões copiadas e sincronizadas, sem obrigatoriedade de Ásia.
+- Confirmação bancária não fica PENDING por falha secundária de replicação após COMMIT; é comunicado o estado degradado.
+- Transferências inter-regionais aprovadas podem ser reprocessadas no painel, respeitando a idempotência.
+- Não é permitido desligar o último nó PostgreSQL de dados pelo painel.
+- Serviço China renomeado para Ásia; conserva volume antigo china-data e nome físico da base gss_china para não perder dados.
+- Migração automática das referências antigas no coordenador no db-init.
+- System flow 02 actualizado para Ásia e nós alternativos.
+- Novo script TESTAR-APROVACAO-FAILOVER.ps1: Cliente -> Administração -> transferência COMPLETED com África OFFLINE e conferência de saldos.
+
+VALIDAÇÕES LOCAIS
+- 15 testes Node.js aprovados
+- 5 testes Python do controlador aprovados
+- 4 testes Python de interoperabilidade aprovados
+- Sintaxe de JS/Python/Bash, estrutura Compose YAML verificadas
+- Vue script validado sintacticamente; compilação SFC Vue completa indisponível (sem dependências nesta máquina)
+- Teste Docker/PostgreSQL integrado indisponível nesta máquina; executar em Windows para confirmar comportamento real.
+
+LIMITES
+- Coordenador ainda é ponto único de falha.
+- Sem garantia de continuidade se todos os nós relevantes falharem ou não existir réplica actual.
+- Não é seguro afirmar que uma operação 2PC preparada num nó caído foi confirmada sem resolução do participante.
+- Não usar docker compose down -v.

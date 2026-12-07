@@ -1,0 +1,18 @@
+digraph TwoPC {
+ graph [rankdir=LR,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="Arial",label="Banco Meridian — Two-Phase Commit",labelloc=t];
+ node [shape=box,style="rounded,filled",fillcolor="#edf7f2",color="#a3c4b6",fontname="Arial",fontsize=10];
+ edge [color="#427f67",arrowsize=.75,fontname="Arial",fontsize=9];
+ start [label="Pedido com chave\nde idempotência"];
+ pending [label="Coordenador\nPENDING",fillcolor="#fff1d8"];
+ ready [label="Preparar nó origem\ne nó destino"];
+ both [label="Ambos prontos?",shape=diamond,fillcolor="#f9efd8"];
+ decision [label="Persistir COMMIT\nno coordenador"];
+ commit [label="COMMIT PREPARED\nnos dois nós",fillcolor="#d9f0e0"];
+ done [label="COMPLETED",fillcolor="#d9f0e0"];
+ roll [label="ROLLBACK PREPARED\nDevolve PENDING se transitório",fillcolor="#fff0e7"];
+ start->pending->ready->both;
+ both->decision [label="Sim"];
+ decision->commit->done;
+ both->roll [label="Não"];
+ roll->pending [style=dashed,label="Recuperação"];
+}

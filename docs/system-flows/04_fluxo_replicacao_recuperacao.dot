@@ -1,0 +1,6 @@
+digraph G {rankdir=TB; graph [label="Banco Meridian | Copias e recuperacao apos falha",labelloc=t,fontsize=21,fontname="DejaVu Sans"];node [shape=box,style="rounded,filled",fillcolor="#eaf5f2",color="#116b62",fontname="DejaVu Sans",fontsize=12];edge [fontname="DejaVu Sans",fontsize=10];A[label="Operacao confirmada no no activo"];B[label="Registar ledger, estado e ID unico"];C[label="Copiar contas, saldos, ledger e cartoes
+para nos saudaveis"];D[shape=diamond,label="Existe replica acessivel?",fillcolor="#fff3d5"];E[label="Actualizar painel de replicacao
+com origem e horario"];F[label="ALERTA: operacao concluida
+com redundancia degradada",fillcolor="#fff3d5"];G[label="Regiao original regressa online"];H[label="Copiar dados do no activo
+para a regiao original"];I[label="Validar saldos, lancamentos
+e voltar a usar o no original"];A->B->C->D;D->E[label="Sim"];D->F[label="Nao"];E->G;F->G;G->H->I;}

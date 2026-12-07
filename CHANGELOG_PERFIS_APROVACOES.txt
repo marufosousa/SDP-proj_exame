@@ -1,0 +1,11 @@
+BANCO MERIDIAN — PERFIS E APROVAÇÕES
+
+* CUSTOMER: Pedidos de abertura de conta, transferência, pagamento, depósito e levantamento ficam PENDING_APPROVAL. Não existe movimentação antes da aprovação.
+* TELLER: consulta contas, bancos, pedidos e cartões; aprova/recusa pedidos e aprova cartões; não vê ou controla a infra-estrutura.
+* ADMIN: todas as funções do operador e painéis de nós, replicação, taxas, auditoria e testes.
+* Aprovação e recusa protegidas na API por JWT e funções, não apenas pela interface.
+* Repetição de aprovação protegida por actualização atómica e chave idempotente por pedido.
+* Separação de estados: PENDING_APPROVAL (aguarda pessoa) e PENDING (espera serviço após autorização).
+* Base de dados: tabela client_requests criada por db-init sem apagar dados anteriores.
+* Interface: páginas Pedidos, aprovação de cartões pelo operador, ocultação de topologia ao cliente.
+* Testes: node --check backend; node --test (8 testes existentes). Compilação Vue e integração Docker não executadas neste ambiente.

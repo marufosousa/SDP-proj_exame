@@ -1,0 +1,168 @@
+name: global-scale-system
+x-postgres: &pg
+  build:
+    context: .
+    dockerfile: infra/postgres.Dockerfile
+  environment: &pg-env
+    POSTGRES_USER: ${GSS_DB_USER:-gss}
+    POSTGRES_PASSWORD: ${GSS_DB_PASSWORD:?Define GSS_DB_PASSWORD em .env}
+  volumes: &pg-vol
+    - ./infra/certs:/certs:ro
+  command: ["postgres","-c","max_prepared_transactions=30","-c","shared_buffers=48MB","-c","max_connections=30","-c","ssl=on","-c","ssl_cert_file=/var/lib/postgresql/ssl/server.crt","-c","ssl_key_file=/var/lib/postgresql/ssl/server.key"]
+  networks: [gss-net]
+  restart: unless-stopped
+services:
+  coordinator:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      POSTGRES_DB: gss_control
+    volumes:
+      - control-data:/var/lib/postgresql/data
+      - ./infra/certs:/certs:ro
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U ${GSS_DB_USER:-gss} -d gss_control"], interval: 5s, timeout: 3s, retries: 15}
+  africa:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      POSTGRES_DB: gss_africa
+    volumes:
+      - africa-data:/var/lib/postgresql/data
+      - ./infra/certs:/certs:ro
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U ${GSS_DB_USER:-gss} -d gss_africa"], interval: 5s, timeout: 3s, retries: 15}
+  europe:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      POSTGRES_DB: gss_europe
+    volumes:
+      - europe-data:/var/lib/postgresql/data
+      - ./infra/certs:/certs:ro
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U ${GSS_DB_USER:-gss} -d gss_europe"], interval: 5s, timeout: 3s, retries: 15}
+  america:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      POSTGRES_DB: gss_america
+    volumes:
+      - america-data:/var/lib/postgresql/data
+      - ./infra/certs:/certs:ro
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U ${GSS_DB_USER:-gss} -d gss_america"], interval: 5s, timeout: 3s, retries: 15}
+  asia:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      POSTGRES_DB: gss_china
+    volumes:
+      - china-data:/var/lib/postgresql/data
+      - ./infra/certs:/certs:ro
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U ${GSS_DB_USER:-gss} -d gss_china"], interval: 5s, timeout: 3s, retries: 15}
+  partner-python:
+    build: ./partner-python
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET em .env}
+      HMAC_SECRET: ${HMAC_SECRET:?Define HMAC_SECRET em .env}
+      PARTNER_DATA_DIR: /data
+    volumes:
+      - ./infra/certs:/certs:ro
+      - partner-receipts:/data
+    networks: [gss-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import ssl,urllib.request; urllib.request.urlopen('https://127.0.0.1:8444/health', context=ssl._create_unverified_context(), timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  # Exclusivamente para o laboratório: controlo restrito dos serviços PostgreSQL via Docker Engine.
+  # Nunca publicar este controlador na Internet ou num ambiente de produção.
+  node-control:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/node-control.py"]
+    environment:
+      NODE_CONTROL_SECRET: ${HMAC_SECRET:?Define HMAC_SECRET em .env}
+      DOCKER_PROJECT: global-scale-system
+    volumes:
+      - ./infra/node-control.py:/app/node-control.py:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [gss-net]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+  db-init:
+    build: ./backend
+    command: ["node","src/init.js"]
+    environment: &api-env
+      PORT: 3000
+      DATABASE_URL: postgresql://${GSS_DB_USER:-gss}:${GSS_DB_PASSWORD}@coordinator:5432/gss_control
+      AFRICA_DATABASE_URL: postgresql://${GSS_DB_USER:-gss}:${GSS_DB_PASSWORD}@africa:5432/gss_africa
+      EUROPE_DATABASE_URL: postgresql://${GSS_DB_USER:-gss}:${GSS_DB_PASSWORD}@europe:5432/gss_europe
+      AMERICA_DATABASE_URL: postgresql://${GSS_DB_USER:-gss}:${GSS_DB_PASSWORD}@america:5432/gss_america
+      ASIA_DATABASE_URL: postgresql://${GSS_DB_USER:-gss}:${GSS_DB_PASSWORD}@asia:5432/gss_china
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET em .env}
+      HMAC_SECRET: ${HMAC_SECRET:?Define HMAC_SECRET em .env}
+      PG_SSL: "true"
+      PG_CA_FILE: /certs/ca.crt
+      PG_POOL_MAX: "3"
+      PG_COORD_POOL_MAX: "8"
+      LEGACY_REQUIRED: "false"
+      PARTNER_URL: https://partner-python:8444
+      PARTNER_CA_FILE: /certs/ca.crt
+      API_TLS: "true"
+      API_TLS_CERT: /certs/bridge.crt
+      API_TLS_KEY: /certs/bridge.key
+      AUDIT_DIR: /audit
+    volumes: &api-vol
+      - ${GSS_AUDIT_DIR:-./data/audit}:/audit
+      - ./infra/certs:/certs:ro
+    depends_on:
+      coordinator: {condition: service_healthy}
+      africa: {condition: service_healthy}
+      europe: {condition: service_healthy}
+      america: {condition: service_healthy}
+      asia: {condition: service_healthy}
+    networks: [gss-net]
+    restart: "no"
+  api1:
+    build: ./backend
+    environment:
+      <<: *api-env
+      NODE_ID: api1
+      NODE_CONTROL_URL: http://node-control:8787
+      NODE_CONTROL_SECRET: ${HMAC_SECRET:?Define HMAC_SECRET em .env}
+    volumes: *api-vol
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+    healthcheck: {test: ["CMD","node","-e","require('https').get({hostname:'127.0.0.1',port:3000,path:'/api/health',rejectUnauthorized:false},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"], interval: 10s, timeout: 4s, retries: 10}
+    networks: [gss-net]
+    restart: unless-stopped
+  api2:
+    build: ./backend
+    environment:
+      <<: *api-env
+      NODE_ID: api2
+      NODE_CONTROL_URL: http://node-control:8787
+      NODE_CONTROL_SECRET: ${HMAC_SECRET:?Define HMAC_SECRET em .env}
+    volumes: *api-vol
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+    healthcheck: {test: ["CMD","node","-e","require('https').get({hostname:'127.0.0.1',port:3000,path:'/api/health',rejectUnauthorized:false},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"], interval: 10s, timeout: 4s, retries: 10}
+    networks: [gss-net]
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    ports: ["8443:443"]
+    volumes:
+      - ./infra/certs:/etc/nginx/certs:ro
+    depends_on:
+      api1: {condition: service_healthy}
+      api2: {condition: service_healthy}
+    networks: [gss-net]
+    restart: unless-stopped
+volumes:
+  control-data: {}
+  africa-data: {}
+  europe-data: {}
+  america-data: {}
+  china-data: {}
+  partner-receipts: {}
+networks:
+  gss-net: {driver: bridge}

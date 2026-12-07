@@ -1,0 +1,12 @@
+digraph Fail {
+ graph [rankdir=LR,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="Arial",label="Banco Meridian — Operação PENDING e recuperação",labelloc=t];
+ node [shape=box,style="rounded,filled",fillcolor="#eef8f2",color="#9fc5b3",fontname="Arial",fontsize=11];
+ edge [color="#397e64",arrowsize=.7,fontname="Arial",fontsize=9];
+ a [label="Meridian (MZ)\nTransfere para Banco Douro (PT)"];
+ b [label="Europa OFFLINE",fillcolor="#fff0ec"];
+ c [label="Coordenador grava\nPENDING",fillcolor="#fff2d6"];
+ d [label="Europa regressa\nONLINE",fillcolor="#e2f6ea"];
+ e [label="Worker tenta novamente\nMesma chave / ID"];
+ f [label="2PC COMMIT\nDébito + crédito + ledger",fillcolor="#d8f2e4"];
+ a -> b -> c -> d -> e -> f;
+}

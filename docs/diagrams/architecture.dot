@@ -1,0 +1,31 @@
+digraph Meridian {
+ graph [rankdir=TB,bgcolor="white",pad="0.32",nodesep="0.5",ranksep="0.65",fontname="Arial",fontsize=15,label="Banco Meridian — Arquitectura distribuída",labelloc=t];
+ node [shape=box,style="rounded,filled",color="#a9ccc0",fillcolor="#f1f8f5",fontname="Arial",fontsize=11,margin="0.22,0.14"];
+ edge [color="#478573",arrowsize=0.75,fontname="Arial",fontsize=9];
+ client [label="Clientes / Administrador\nNavegador + telemóvel"];
+ nginx [label="Nginx HTTPS :8443\nInterface Vue 3",fillcolor="#daeee4"];
+ api1 [label="API Express — api1\nREST + JWT"];
+ api2 [label="API Express — api2\nREST + JWT"];
+ coord [label="PostgreSQL Coordenador\nUtilizadores • 14 bancos • Directório\nPENDING • Decisões 2PC",fillcolor="#dbeee4"];
+ af [label="Nó África (PostgreSQL)\nMoçambique + África do Sul\n4 bancos parceiros / 8 contas",fillcolor="#e7f3e9"];
+ eu [label="Nó Europa (PostgreSQL)\nPortugal + Reino Unido + Alemanha + França\n8 bancos parceiros / 16 contas",fillcolor="#e7f3e9"];
+ am [label="Nó América (PostgreSQL)\nEstados Unidos (US)\n2 bancos parceiros / 4 contas",fillcolor="#e7f3e9"];
+ java [label="Java/CORBA (opcional)\nValidação de interoperabilidade",fillcolor="#f8f3e4"];
+ audit [label="Auditoria SHA-256/HMAC\nNFS opcional em laboratório",fillcolor="#f8f3e4"];
+ client -> nginx;
+ nginx -> api1;
+ nginx -> api2;
+ api1 -> coord;
+ api2 -> coord;
+ api1 -> af;
+ api1 -> eu;
+ api1 -> am;
+ api2 -> af;
+ api2 -> eu;
+ api2 -> am;
+ coord -> af [label="Decisão 2PC",style=dashed];
+ coord -> eu [label="Decisão 2PC",style=dashed];
+ coord -> am [label="Decisão 2PC",style=dashed];
+ api2 -> java [style=dotted];
+ coord -> audit [style=dotted];
+}

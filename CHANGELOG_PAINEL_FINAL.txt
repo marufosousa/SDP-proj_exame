@@ -1,0 +1,15 @@
+BANCO MERIDIAN — CONTROLO VISUAL DOS NÓS E TESTES
+
+1. Nova secção ADMIN: Nós e testes.
+2. Botões reais Desligar nó / Ligar nó para África, Europa, América e Ásia, através de controlador Docker restrito e HMAC.
+3. Mantida a simulação de manutenção lógica, agora identificada explicitamente como simulação.
+4. Nova consulta directa aos dados físicos de cada nó: região, país, banco, tabela, pesquisa e nó de armazenamento.
+5. Exibição do nó de execução real nos dados e operações.
+6. Botão de sincronização forçada das cópias e visão da última sincronização.
+7. Teste visual de transferência entre contas e moedas, com comparação automática de débito e crédito.
+8. Teste visual de abertura de conta com região desligada e confirmação posterior do estado.
+9. Lista de resultados no painel com exportação de evidências JSON.
+10. Controlador restrito a quatro serviços PostgreSQL; não permite parar o coordenador.
+11. O painel administrativo e os estados internos não são apresentados ao cliente.
+
+Ver docs/GUIA_PAINEL_NOS_E_TESTES.md para o roteiro e as limitações.
